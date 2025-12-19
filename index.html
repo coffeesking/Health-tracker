@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BP Tracker</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 20px auto; padding: 10px; }
+        .card { border: 1px solid #ddd; padding: 15px; border-radius: 8px; box-shadow: 2px 2px 10px #eee; }
+        input { width: 100%; padding: 8px; margin: 10px 0; box-sizing: border-box; }
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .entry { border-bottom: 1px solid #eee; padding: 10px 0; display: flex; justify-content: space-between; }
+        .high { color: red; font-weight: bold; }
+        .normal { color: green; }
+    </style>
+</head>
+<body>
+
+    <h2>Blood Pressure Tracker</h2>
+    
+    <div class="card">
+        <label>Systolic (Top #)</label>
+        <input type="number" id="sys" placeholder="e.g. 120">
+        
+        <label>Diastolic (Bottom #)</label>
+        <input type="number" id="dia" placeholder="e.g. 80">
+        
+        <button onclick="saveReading()">Save Reading</button>
+    </div>
+
+    <h3>History & Trends</h3>
+    <div id="history"></div>
+
+    <script>
+        // Load data on startup
+        window.onload = displayReadings;
+
+        function saveReading() {
+            const sys = document.getElementById('sys').value;
+            const dia = document.getElementById('dia').value;
+            const date = new Date().toLocaleString();
+
+            if (!sys || !dia) {
+                alert("Please fill in both fields");
+                return;
+            }
+
+            const reading = { sys, dia, date };
+            
+            // Get existing data from LocalStorage
+            let history = JSON.parse(localStorage.getItem('bpHistory')) || [];
+            history.unshift(reading); // Add new reading to the start
+            
+            localStorage.setItem('bpHistory', JSON.stringify(history));
+            
+            // Clear inputs and refresh display
+            document.getElementById('sys').value = '';
+            document.getElementById('dia').value = '';
+            displayReadings();
+        }
+
+        function displayReadings() {
+            const container = document.getElementById('history');
+            const history = JSON.parse(localStorage.getItem('bpHistory')) || [];
+            
+            container.innerHTML = history.map(item => {
+                // Simple trend logic: High if Sys > 130 or Dia > 80
+                const status = (item.sys >= 130 || item.dia >= 80) ? 'high' : 'normal';
+                return `
+                    <div class="entry">
+                        <span>${item.date}</span>
+                        <span class="${status}">${item.sys} / ${item.dia}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>
